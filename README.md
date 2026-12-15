@@ -35,23 +35,23 @@ All exact system prompts and payload schemas are documented in [`prompts/prompts
 ---
 
 ## 4. Test Results (Pass / Fail)
-Automated tests were executed after the final code edit using:
+Automated tests were executed using:
 ```bash
 python -m unittest discover -s tests -v
 ```
-- **Deterministic & Mocked-Groq Unit Tests (`tests/test_project.py`):** **13 passed, 0 failed** (covering dataset validation, missing columns, empty CSV, OHLC bounds, Pandas returns & 20-day MA, weekend no-trading-days edge case, 50% stock-split detection, two-symbol comparison & correlation, forbidden-word guardrail scanning & single retry/rejection, data minimization, number verification, and Altair chart specs).
-- **Streamlit UI Smoke Test (`streamlit.testing.v1.AppTest`):** **Passed (0 exceptions, 8 metrics, 3 tabs)**.
-- **Live Groq API End-to-End Tests:** **Not yet run in this environment** because no `GROQ_API_KEY` is stored in the repository; full details are recorded honestly in [`test-log.md`](test-log.md).
+- **Deterministic & Mocked-Groq Unit Tests (`tests/test_project.py`):** **14 passed, 0 failed** (covering dataset validation, missing columns, empty CSV, OHLC bounds, Pandas returns & 20-day MA, weekend no-trading-days edge case, 50% stock-split detection, two-symbol comparison & correlation, forbidden-word guardrail scanning & single retry/rejection, data minimization, number verification, Altair chart specs, and 404 model fallback).
+- **Streamlit UI Smoke Test (`streamlit.testing.v1.AppTest`):** **Passed (0 exceptions)**.
+- **Live Streamlit Community Cloud End-to-End Tests:** **Passed** on `https://dark123-art-my-ai-portfolio-44111003-app-lqv1kv.streamlit.app/` across `Trend Narrator & Stats` (`ENERG` and `SPLTX` stock split), `Technical Terms Explained`, and `Compare Two Symbols` (`ENERG` vs `FINBK`). Full details are recorded in [`test-log.md`](test-log.md).
 
 ---
 
 ## 5. Improvement and Re-Test
-- **Prompt Change (v1 -> v2):**
+- **Prompt & Model Changes:**
   1. Explicitly prohibited the forbidden scanner terms (`buy`, `sell`, `hold`, `target`, `will rise`, `will fall`, `recommend`, `forecast`, `predict`) *even inside disclaimers*, because the UI already displays a prominent educational disclaimer and model-generated disclaimers containing phrases like *"not advice to buy or sell"* would trip the strict output scanner.
   2. Added an explicit instruction for `potential_split_events` so sudden ~50% drops are explained as possible unadjusted stock splits rather than ordinary market declines.
+  3. Switched primary model from `llama-3.3-70b-versatile` (which returned `404 model_not_found` on the live Groq key) to `openai/gpt-oss-20b` with automatic fallback.
 - **Re-Test Result (Honest Report):**
-  - Deterministic unit tests (`test_07` and `test_10`) confirmed that `potential_split_events` is surfaced cleanly and the guardrail retries once and blocks persistent violations.
-  - Live Groq re-test remains pending once `GROQ_API_KEY` is added in Streamlit Community Cloud Secrets or `.env`.
+  - **Helped cleanly:** After redeploying, live testing on all three tabs succeeded without errors. Both `ENERG` and `SPLTX` narratives passed the Responsible AI check with `27` numeric figures verified against Pandas stats, and `SPLTX`'s `2025-08-15` `-50.50%` drop was accurately described as resembling an unadjusted stock split.
 
 ---
 
