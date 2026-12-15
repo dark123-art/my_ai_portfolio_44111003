@@ -1,0 +1,56 @@
+{
+  "period_summary": {
+    "symbol": "TECHX",
+    "start_date": "2025-01-01",
+    "end_date": "2025-12-31",
+    "trading_days": 261,
+    "start_close": 147.88,
+    "end_close": 176.57,
+    "period_return_pct": 19.4,
+    "min_close": 112.24,
+    "min_close_date": "2025-05-13",
+    "max_close": 195.52,
+    "max_close_date": "2025-11-07",
+    "mean_close": 152.56,
+    "latest_sma_20": 172.06,
+    "price_vs_sma20": "Above 20-day MA",
+    "trend_direction": "Upward",
+    "avg_daily_return_pct": 0.081,
+    "daily_volatility_pct": 1.58,
+    "annualized_volatility_pct": 25.08,
+    "avg_volume": 2528049,
+    "max_volume": 4814804,
+    "max_volume_date": "2025-05-14",
+    "biggest_gain": {
+      "date": "2025-05-14",
+      "close": 120.25,
+      "daily_return_pct": 7.14
+    },
+    "biggest_drop": {
+      "date": "2025-05-01",
+      "close": 121.37,
+      "daily_return_pct": -4.38
+    },
+    "top_moves": [
+      {
+        "date": "2025-05-14",
+        "close": 120.25,
+        "daily_return_pct": 7.14,
+        "volume": 4814804
+      },
+      {
+        "date": "2025-02-26",
+        "close": 159.1,
+        "daily_return_pct": 4.47,
+        "volume": 3663358
+      },
+      {
+        "date": "2025-05-01",
+        "close": 121.37,
+        "daily_return_pct": -4.38,
+        "volume": 4227237
+      }
+    ],
+    "potential_split_events": []
+  }
+}
