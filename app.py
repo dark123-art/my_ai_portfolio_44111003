@@ -24,7 +24,13 @@ except ImportError:  # pragma: no cover
 APP_DIR = Path(__file__).resolve().parent
 DATA_DIR = APP_DIR / "data"
 DEFAULT_CSV = DATA_DIR / "stock_prices.csv"
-MODEL = "llama-3.3-70b-versatile"
+MODEL = "openai/gpt-oss-20b"
+FALLBACK_MODELS = [
+    "openai/gpt-oss-20b",
+    "llama-3.1-8b-instant",
+    "openai/gpt-oss-120b",
+    "llama-3.3-70b-versatile",
+]
 REQUIRED_COLUMNS = ["date", "symbol", "open", "high", "low", "close", "volume"]
 
 # Critical AI Rule: scan output for advice/prediction terms and reject if found.
@@ -480,6 +486,49 @@ def verify_narrative_numbers(narrative: str, summary: dict[str, Any], tolerance:
     }
 
 
+def _create_completion_with_fallback(client: Any, messages: list[dict[str, str]], temperature: float = 0.2) -> Any:
+    """Call Groq chat completions using MODEL, falling back if a model ID is unavailable for the key."""
+    candidates = [MODEL] + [m for m in FALLBACK_MODELS if m != MODEL]
+    last_exc: Exception | None = None
+
+    for candidate in candidates:
+        try:
+            return client.chat.completions.create(
+                model=candidate,
+                messages=messages,
+                temperature=temperature,
+            )
+        except Exception as exc:
+            err_msg = str(exc).lower()
+            if "model_not_found" in err_msg or "does not exist" in err_msg or "do not have access" in err_msg:
+                last_exc = exc
+                continue
+            raise
+
+    # Last resort: query available models from the Groq account if models.list() is supported.
+    models_api = getattr(client, "models", None)
+    if models_api is not None and hasattr(models_api, "list"):
+        try:
+            listed = models_api.list()
+            for item in getattr(listed, "data", []) or []:
+                mid = str(getattr(item, "id", ""))
+                if not mid or any(bad in mid.lower() for bad in ("whisper", "guard", "tts", "playai")):
+                    continue
+                if mid in candidates:
+                    continue
+                return client.chat.completions.create(
+                    model=mid,
+                    messages=messages,
+                    temperature=temperature,
+                )
+        except Exception:
+            pass
+
+    if last_exc is not None:
+        raise last_exc
+    raise RuntimeError("No usable Groq chat model was available.")
+
+
 def _call_groq_with_guardrail(
     client: Any,
     system_prompt: str,
@@ -494,12 +543,7 @@ def _call_groq_with_guardrail(
     last_violations: list[str] = []
 
     for attempt in range(max_attempts):
-        response = client.chat.completions.create(
-            model=MODEL,
-            messages=messages,
-            temperature=0.2,
-            max_tokens=550,
-        )
+        response = _create_completion_with_fallback(client, messages, temperature=0.2)
         content = (response.choices[0].message.content or "").strip()
         if not content:
             raise ValueError("Groq returned an empty response.")

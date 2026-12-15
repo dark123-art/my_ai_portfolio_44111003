@@ -197,6 +197,17 @@ class StockNarratorTests(unittest.TestCase):
         cmp_out = generate_comparison_narrative(client, sum_a, sum_b, corr)
         self.assertIn("ENERG", cmp_out)
 
+    def test_14_model_not_found_falls_back_cleanly(self):
+        tech = compute_symbol_metrics(self.df, "TECHX")
+        summary = summarize_period(tech, "TECHX")
+        client = _FakeGroqClient([
+            RuntimeError("Error code: 404 - {'error': {'code': 'model_not_found', 'message': 'does not exist'}}"),
+            f"TECHX ended at {summary['end_close']} with {summary['daily_volatility_pct']}% daily volatility.",
+        ])
+        out = generate_trend_narrative(client, summary)
+        self.assertIn("TECHX", out)
+        self.assertEqual(len(client.chat.completions.calls), 2)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

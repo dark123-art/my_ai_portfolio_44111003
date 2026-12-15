@@ -30,7 +30,7 @@ All exact system prompts and payload schemas are documented in [`prompts/prompts
 ---
 
 ## 3. Model Name Used
-- **`llama-3.3-70b-versatile`** via the official **Groq API** (`groq` Python SDK).
+- **`openai/gpt-oss-20b`** via the official **Groq API** (`groq` Python SDK), with automatic fallback to `llama-3.1-8b-instant` / available account chat models if a model ID is unavailable.
 
 ---
 
@@ -83,5 +83,5 @@ streamlit run app.py
 ```
 
 ### Live App Link
-- **Status:** Ready for Streamlit Community Cloud deployment (`app.py` at repository root, `requirements.txt` included).
-- **Live app link:** *Pending deployment — deploy `dark123-art/my_ai_portfolio_44111003` (`main`, `app.py`) on Streamlit Community Cloud, add `GROQ_API_KEY` in App Settings -> Secrets, and paste your live `.streamlit.app` URL here.*
+- **Status:** Deployed on Streamlit Community Cloud (`dark123-art/my_ai_portfolio_44111003`, branch `main`, `app.py`).
+- **Live app link:** https://dark123-art-my-ai-portfolio-44111003-app-lqv1kv.streamlit.app/

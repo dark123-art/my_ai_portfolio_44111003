@@ -1,6 +1,6 @@
 # Prompts Used by Stock Price Trend Narrator (AI-48)
 
-All LLM calls use `llama-3.3-70b-versatile` via the Groq API. Quantitative statistics are computed strictly in Pandas before any prompt is constructed.
+All LLM calls use `openai/gpt-oss-20b` via the Groq API (with automatic fallback to available Groq chat models if a specific model ID is not enabled on the user's account). Quantitative statistics are computed strictly in Pandas before any prompt is constructed.
 
 ## 1. Historical Trend Narrative
 **System prompt:**
