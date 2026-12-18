@@ -27,9 +27,7 @@ DEFAULT_CSV = DATA_DIR / "stock_prices.csv"
 MODEL = "openai/gpt-oss-20b"
 FALLBACK_MODELS = [
     "openai/gpt-oss-20b",
-    "llama-3.1-8b-instant",
     "openai/gpt-oss-120b",
-    "llama-3.3-70b-versatile",
 ]
 REQUIRED_COLUMNS = ["date", "symbol", "open", "high", "low", "close", "volume"]
 

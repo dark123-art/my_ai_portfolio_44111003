@@ -32,7 +32,7 @@ All exact system prompts and payload schemas are documented in [`prompts/prompts
 ---
 
 ## 3. Model Name Used
-- **`openai/gpt-oss-20b`** via the official **Groq API** (`groq` Python SDK), with automatic fallback to `llama-3.1-8b-instant` / available account chat models if a model ID is unavailable.
+- **`openai/gpt-oss-20b`** via the official **Groq API** (`groq` Python SDK), with automatic fallback to `openai/gpt-oss-120b` / available account chat models if a model ID is unavailable.
 
 ---
 
