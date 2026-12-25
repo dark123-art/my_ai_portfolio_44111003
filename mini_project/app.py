@@ -54,9 +54,9 @@ class GuardrailViolationError(ValueError):
 def load_api_key() -> str | None:
     """Read GROQ_API_KEY from st.secrets, .env, or environment variables (never hardcoded)."""
     if load_dotenv is not None:
-        env_path = APP_DIR / ".env"
-        if env_path.exists():
-            load_dotenv(dotenv_path=env_path, override=False)
+        for env_path in (APP_DIR / ".env", APP_DIR.parent / ".env"):
+            if env_path.exists():
+                load_dotenv(dotenv_path=env_path, override=False)
 
     try:
         import streamlit as st
@@ -484,6 +484,76 @@ def verify_narrative_numbers(narrative: str, summary: dict[str, Any], tolerance:
     }
 
 
+MODEL_UNAVAILABLE_HINTS = (
+    "model_not_found",
+    "does not exist",
+    "do not have access",
+    "unknown model",
+    "invalid model",
+    "not supported",
+    "decommissioned",
+)
+
+
+def _get_field(obj: Any, name: str) -> Any:
+    """Read a field from either a dict or an attribute-bearing object."""
+    if obj is None:
+        return None
+    if isinstance(obj, dict):
+        return obj.get(name)
+    return getattr(obj, name, None)
+
+
+def _coerce_text_value(value: Any) -> str:
+    """Normalize string, content-block list, or nested dict/object text into a trimmed string."""
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return value.strip()
+    if isinstance(value, list):
+        parts = [_coerce_text_value(item) for item in value]
+        return "\n".join(p for p in parts if p).strip()
+    if isinstance(value, dict):
+        for key in ("text", "content", "value", "output_text", "reply", "answer", "response", "message"):
+            extracted = _coerce_text_value(value.get(key))
+            if extracted:
+                return extracted
+        return ""
+    for attr in ("text", "content", "value"):
+        extracted = _coerce_text_value(getattr(value, attr, None))
+        if extracted:
+            return extracted
+    return ""
+
+
+def _extract_completion_text(response: Any) -> str:
+    """Extract reply text from standard Groq ChatCompletion or compatible stand-in AI responses."""
+    if response is None:
+        return ""
+    if isinstance(response, str):
+        return response.strip()
+
+    choices = _get_field(response, "choices")
+    if isinstance(choices, (list, tuple)) and choices:
+        first = choices[0]
+        for container_name in ("message", "delta"):
+            container = _get_field(first, container_name)
+            if container is not None:
+                for field in ("content", "text", "reasoning"):
+                    extracted = _coerce_text_value(_get_field(container, field))
+                    if extracted:
+                        return extracted
+        direct_choice_text = _coerce_text_value(_get_field(first, "text"))
+        if direct_choice_text:
+            return direct_choice_text
+
+    for field in ("output_text", "content", "text", "reply", "answer", "response", "output", "message"):
+        extracted = _coerce_text_value(_get_field(response, field))
+        if extracted:
+            return extracted
+    return ""
+
+
 def _create_completion_with_fallback(client: Any, messages: list[dict[str, str]], temperature: float = 0.2) -> Any:
     """Call Groq chat completions using MODEL, falling back if a model ID is unavailable for the key."""
     candidates = [MODEL] + [m for m in FALLBACK_MODELS if m != MODEL]
@@ -498,7 +568,7 @@ def _create_completion_with_fallback(client: Any, messages: list[dict[str, str]]
             )
         except Exception as exc:
             err_msg = str(exc).lower()
-            if "model_not_found" in err_msg or "does not exist" in err_msg or "do not have access" in err_msg:
+            if any(hint in err_msg for hint in MODEL_UNAVAILABLE_HINTS):
                 last_exc = exc
                 continue
             raise
@@ -542,7 +612,7 @@ def _call_groq_with_guardrail(
 
     for attempt in range(max_attempts):
         response = _create_completion_with_fallback(client, messages, temperature=0.2)
-        content = (response.choices[0].message.content or "").strip()
+        content = _extract_completion_text(response)
         if not content:
             raise ValueError("Groq returned an empty response.")
 
@@ -829,13 +899,6 @@ def main() -> None:
             margin-bottom: 1rem;
             font-size: 0.95rem;
         }
-        .narrative-box {
-            border: 1px solid #cbd5e1;
-            border-radius: 12px;
-            padding: 1.15rem 1.25rem;
-            background: #f8fafc;
-            line-height: 1.6;
-        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -996,7 +1059,8 @@ def main() -> None:
                     and st.session_state.get("trend_summary_key") == current_key
                 ):
                     narrative_text = st.session_state["trend_narrative"]
-                    st.markdown(f'<div class="narrative-box">{narrative_text}</div>', unsafe_allow_html=True)
+                    with st.container(border=True):
+                        st.markdown(narrative_text)
 
                     verification = verify_narrative_numbers(narrative_text, summary)
                     if verification["all_verified"]:
@@ -1049,10 +1113,8 @@ def main() -> None:
                         st.error(f"Groq API call failed: {exc}")
 
             if "terms_explanation" in st.session_state:
-                st.markdown(
-                    f'<div class="narrative-box">{st.session_state["terms_explanation"]}</div>',
-                    unsafe_allow_html=True,
-                )
+                with st.container(border=True):
+                    st.markdown(st.session_state["terms_explanation"])
                 st.caption("Verified: No buy/sell/hold advice or future price predictions.")
 
     with tab_compare:
@@ -1110,10 +1172,8 @@ def main() -> None:
 
                         cmp_key = (symbol_a, symbol_b, sum_a["start_date"], sum_a["end_date"])
                         if "cmp_narrative" in st.session_state and st.session_state.get("cmp_key") == cmp_key:
-                            st.markdown(
-                                f'<div class="narrative-box">{st.session_state["cmp_narrative"]}</div>',
-                                unsafe_allow_html=True,
-                            )
+                            with st.container(border=True):
+                                st.markdown(st.session_state["cmp_narrative"])
                             st.success("Responsible AI Check Passed: No advice or price prediction words detected.")
                         else:
                             st.info("Click **Compare Symbols with AI** for a plain-language comparison.")

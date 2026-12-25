@@ -41,7 +41,7 @@ Automated tests were executed using:
 ```bash
 python -m unittest discover -s tests -v
 ```
-- **Deterministic & Mocked-Groq Unit Tests (`tests/test_project.py`):** **14 passed, 0 failed** (covering dataset validation, missing columns, empty CSV, OHLC bounds, Pandas returns & 20-day MA, weekend no-trading-days edge case, 50% stock-split detection, two-symbol comparison & correlation, forbidden-word guardrail scanning & single retry/rejection, data minimization, number verification, Altair chart specs, and 404 model fallback).
+- **Deterministic & Mocked-Groq Unit Tests (`tests/test_project.py`):** **16 passed, 0 failed** (covering dataset validation, missing columns, empty CSV, OHLC bounds, Pandas returns & 20-day MA, weekend no-trading-days edge case, 50% stock-split detection, two-symbol comparison & correlation, forbidden-word guardrail scanning & single retry/rejection, data minimization, number verification, Altair chart specs, 404 model fallback, flexible stand-in AI response shapes, and `AppTest` stand-in server UI verification).
 - **Streamlit UI Smoke Test (`streamlit.testing.v1.AppTest`):** **Passed (0 exceptions)**.
 - **Live Streamlit Community Cloud End-to-End Tests:** **Passed** on `https://dark123-art-my-ai-portfolio-44111003-app-lqv1kv.streamlit.app/` across `Trend Narrator & Stats` (`ENERG` and `SPLTX` stock split), `Technical Terms Explained`, and `Compare Two Symbols` (`ENERG` vs `FINBK`). Full details are recorded in [`test-log.md`](test-log.md).
 

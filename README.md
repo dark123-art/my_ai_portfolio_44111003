@@ -23,7 +23,7 @@
 | **1. Prompt Templates** | [`1-prompt-templates/`](1-prompt-templates/README.md) | 5 best prompts with **Original (Before)**, **Improved (After)**, and **Measured Results / Scores** |
 | **2. AI Coding** | [`2-ai-coding/`](2-ai-coding/README.md) | AI-generated code, real bugs found, fixes applied, and how they were discovered & verified |
 | **3. Productivity Samples** | [`3-productivity/`](3-productivity/README.md) | AI-made **Summary**, **Email**, and **Slide Outline**, each with human verification notes |
-| **4. Individual AI Mini-Project** | [`4-ai-mini-project/`](4-ai-mini-project/README.md) & [`mini_project/`](mini_project/README.md) | **AI-48: Stock Price Trend Narrator** — problem, workflow, code, dataset, 14 unit tests, and live demo |
+| **4. Individual AI Mini-Project** | [`4-ai-mini-project/`](4-ai-mini-project/README.md) & [`mini_project/`](mini_project/README.md) | **AI-48: Stock Price Trend Narrator** — problem, workflow, code, dataset, 16 unit tests, and live demo |
 | **5. Reflection** | [`5-reflection.md`](5-reflection.md) | What AI did well, where it failed, what I learned, and what I will do differently |
 
 *(Additional supporting notes from earlier exercises are preserved in [`1-prompt-template/`](1-prompt-template/README.md) and [`2-prompt-template/`](2-prompt-template/README.md).)*

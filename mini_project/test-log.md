@@ -1,6 +1,6 @@
 # Test Log — AI-48 Stock Price Trend Narrator
 
-- **Automated unit tests (`python -m unittest discover -s tests -v`):** **14 passed, 0 failed**.
+- **Automated unit tests (`python -m unittest discover -s tests -v`):** **16 passed, 0 failed**.
 - **Streamlit UI smoke test (`streamlit.testing.v1.AppTest`):** **0 exceptions**.
 - **Live Streamlit Community Cloud verification (`https://dark123-art-my-ai-portfolio-44111003-app-lqv1kv.streamlit.app/`):** Verified end-to-end across all three tabs and the `SPLTX` stock-split edge case.
 
@@ -20,6 +20,8 @@
 | 12 | Live Trend Narrative (`ENERG`, `2025-01-01` to `2025-12-31`) | Plain-language summary matching Pandas stats and passing guardrail | Narrative generated; 27 numeric figures verified against Pandas stats | Pass (live) |
 | 13 | Live Technical Terms Explained (`20-Day Moving Average`, `Volatility`) | Plain-language explanations grounded in `ENERG` Pandas figures | Generated cleanly with `$34.08` MA, `2.29%` daily / `36.35%` annualized vol; no advice | Pass (live) |
 | 14 | Model fallback when initial Groq model ID returns 404 `model_not_found` | Fall back to `openai/gpt-oss-20b` / available account model | Live `llama-3.3-70b-versatile` 404 caught; switching default to `openai/gpt-oss-20b` + fallback resolved all live tabs | Pass (automated + live) |
+| 15 | Stand-in AI non-standard response shapes (`choices[0].text`, block-list `content`, top-level `output_text` / `reply`) | Extract reply text cleanly without crashing | All 4 non-standard shapes parsed and returned narrative text | Pass (automated) |
+| 16 | `AppTest` end-to-end click on `Generate Trend Narrative` against local stand-in AI HTTP server | Request sent and stand-in AI reply rendered visibly on page with zero errors | Stand-in reply confirmed in rendered Markdown with 0 exceptions/errors | Pass (automated) |
 
 ## Prompt Improvement and Re-Test
 - **Change made (v1 -> v2):**
